@@ -4,7 +4,7 @@ from constants import (
     CAR_ACCELERATION, CAR_WIDTH, CAR_HEIGHT, TILE_SIZE, CAR_DECELERATION, 
     FROTTEMENT, BRAQUAGE_MAX, FACTEUR_DE_ROT, SEUIL_DERAPAGE, ADHERENCE_DERAPAGE,
     FROTTEMENT_DERAPAGE, SEUIL_SORTIE_DERAPAGE, CAR_REVERSE_ACCELERATION,
-    CAR_BOOST_ACCELERATION, CAR_BOOST_DURATION, TRACTION_DEFAUT
+    CAR_BOOST_ACCELERATION, CAR_BOOST_DURATION, TRACTION_DEFAUT, SLOW_DOWN_FACTOR
 )
 
 
@@ -31,6 +31,8 @@ class Car:
         self.checkpoint_angle : float = self.angle
         self.boost_timer : int = 0 # nombre d'images de boost restantes
         self.traction : float = TRACTION_DEFAUT
+        self.item = None                # objet détenu (None = aucun)
+        self.invincible_timer: int = 0  # images d'invincibilité restantes
 
     def get_tile_position(self) -> tuple[int, int]:
         """ Renvoie la case de la grille ou se trouve la voiture (col, row)"""
@@ -104,6 +106,8 @@ class Car:
 
     def update_position(self) -> None:
         """Mets a jour la voiture a chaque image en prenant en compte le frottement, la rotation, derapage et le deplacement"""
+        if self.invincible_timer > 0:
+            self.invincible_timer -= 1
         if self.boost_timer > 0 :
             rad = math.radians(self.angle)
             self.vx += CAR_BOOST_ACCELERATION * math.cos(rad)
@@ -137,6 +141,26 @@ class Car:
         self.x += self.vx
         self.y += self.vy
         self.steering_angle = 0.0
+
+    def slow_down(self) -> None:
+        """Ralentit fortement la voiture (banane), sauf si elle est invincible."""
+        if self.invincible_timer > 0:
+            return
+        self.vx *= SLOW_DOWN_FACTOR
+        self.vy *= SLOW_DOWN_FACTOR
+
+    def stop(self) -> None:
+        """Arrête la voiture (bombe), sauf si elle est invincible."""
+        if self.invincible_timer > 0:
+            return
+        self.vx = 0.0
+        self.vy = 0.0
+
+    def make_invincible(self, duree: int) -> None:
+        """Rend la voiture invincible pendant duree images (étoile)."""
+        self.invincible_timer = duree 
+
+
     def build_sprite(self) -> pygame.Surface:
         """ dessine l image de la voiture"""
         surf = pygame.Surface((CAR_HEIGHT, CAR_WIDTH), pygame.SRCALPHA)

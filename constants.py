@@ -27,10 +27,12 @@ CAR_BOOST_DURATION = 60
 
 TRACTION_DEFAUT = 1.0 #traction par defaut de la route qui est a 100% pour les friens et force du moteur
 
+
 class GameState:
     MENU = "menu"
+    CIRCUIT_SELECT = "circuit_select"
     RACING = "racing"
-
+    FINISHED = "finished"
 
 # --- Couleurs UI ---
 COLOR_BG = (15, 15, 25)
@@ -38,3 +40,24 @@ COLOR_TEXT = (240, 240, 240)
 COLOR_ACCENT = (255, 200, 0)
 COLOR_PANEL = (30, 30, 50)
 COLOR_PANEL_BORDER = (60, 60, 100)
+
+# --- Lot C : course, objets, menus ---
+NB_TOURS = 3                 # nombre de tours pour gagner
+STAR_DURATION = 600          # invincibilité de l'étoile (10 s à 60 images/s)
+SLOW_DOWN_FACTOR = 0.3       # la banane garde 30 % de la vitesse
+BANANA_RADIUS = 22           # rayon de déclenchement de la banane (pixels)
+BANANA_ARM_DELAY = 30        # images avant que la banane soit active
+BOMB_RADIUS = 90             # rayon de l'explosion de la bombe (pixels)
+BOMB_DELAY = 90              # images entre la pose et l'explosion
+BOMB_FLASH = 15              # images d'affichage de l'explosion
+BLUE_SHELL_DELAY = 30        # délai de la bombe lancée par la carapace bleue
+ITEM_DROP_DISTANCE = 45      # distance derrière la voiture où l'objet est posé
+
+# probabilité de tirage par catégorie d'objet
+RARITY_WEIGHTS = {"commun": 60, "rare": 25, "epique": 10, "legendaire": 5}
+
+# circuits proposés dans le menu : (nom affiché, fichier)
+CIRCUITS = [
+    ("Circuit 1", "circuits/circuit1.txt"),
+    ("Circuit 2", "circuits/circuit2.txt"),
+]

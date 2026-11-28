@@ -1,0 +1,85 @@
+import pygame
+from constants import (
+    WINDOW_WIDTH, COLOR_BG, COLOR_TEXT, COLOR_ACCENT, COLOR_PANEL,
+    COLOR_PANEL_BORDER, CIRCUITS, BOMB_RADIUS
+)
+from model.items import PlacedBanana, PlacedBomb
+
+
+class HudView:
+    """Dessine le choix du circuit, l'affichage en course (tours, objets) et l'écran de fin."""
+
+    def __init__(self, screen: pygame.Surface):
+        """Prépare les polices pour la surface d'affichage donnée."""
+        self.screen = screen
+        self.big_font = pygame.font.SysFont("arial", 56)
+        self.font = pygame.font.SysFont("arial", 32)
+        self.small_font = pygame.font.SysFont("arial", 18)
+
+    def draw_text(self, text: str, font, color, center: tuple) -> None:
+        """Écrit le texte centré sur le point center."""
+        surf = font.render(text, True, color)
+        self.screen.blit(surf, surf.get_rect(center=center))
+
+    def draw_circuit_select(self, model) -> None:
+        """Dessine l'écran de choix du circuit."""
+        self.screen.fill(COLOR_BG)
+        cx = WINDOW_WIDTH // 2
+        self.draw_text("Choix du circuit", self.big_font, COLOR_ACCENT, (cx, 150))
+        for i, (name, _path) in enumerate(CIRCUITS):
+            rect = pygame.Rect(0, 0, 400, 60)
+            rect.center = (cx, 300 + i * 90)
+            selected = (i == model.selected_circuit)
+            pygame.draw.rect(self.screen, COLOR_PANEL, rect, border_radius=8)
+            border = COLOR_ACCENT if selected else COLOR_PANEL_BORDER
+            pygame.draw.rect(self.screen, border, rect, 3, border_radius=8)
+            color = COLOR_ACCENT if selected else COLOR_TEXT
+            self.draw_text(name, self.font, color, rect.center)
+        self.draw_text("Haut / Bas : choisir     Entrée : jouer     Échap : retour",
+                       self.small_font, COLOR_TEXT, (cx, 650))
+
+    def draw_race(self, model) -> None:
+        """Dessine par-dessus la course : objets posés, invincibilité, panneaux des joueurs."""
+        self.draw_track_objects(model)
+        for i, car in enumerate(model.cars):
+            if car.invincible_timer > 0:
+                pygame.draw.circle(self.screen, COLOR_ACCENT, (int(car.x), int(car.y)), 34, 3)
+            x = 10 if i == 0 else WINDOW_WIDTH - 350
+            self.draw_player_panel(i, car, model.race, x)
+
+    def draw_player_panel(self, index: int, car, race, x: int) -> None:
+        """Dessine le panneau d'un joueur : numéro de tour et objet détenu."""
+        rect = pygame.Rect(x, 10, 340, 44)
+        pygame.draw.rect(self.screen, COLOR_PANEL, rect, border_radius=6)
+        pygame.draw.rect(self.screen, car.color, rect, 2, border_radius=6)
+        lap = min(race.progress[index].laps + 1, race.total_laps)
+        item = car.item.name if car.item is not None else "-"
+        text = f"J{index + 1}   Tour {lap}/{race.total_laps}   Objet : {item}"
+        surf = self.small_font.render(text, True, COLOR_TEXT)
+        self.screen.blit(surf, surf.get_rect(midleft=(x + 10, 32)))
+
+    def draw_track_objects(self, model) -> None:
+        """Dessine les bananes et les bombes posées sur la piste."""
+        for obj in model.track_objects:
+            pos = (int(obj.x), int(obj.y))
+            if isinstance(obj, PlacedBanana):
+                pygame.draw.circle(self.screen, (255, 220, 0), pos, 10)
+                pygame.draw.circle(self.screen, (120, 90, 0), pos, 10, 2)
+            elif isinstance(obj, PlacedBomb):
+                if obj.exploded:
+                    pygame.draw.circle(self.screen, (255, 80, 0), pos, BOMB_RADIUS, 4)
+                else:
+                    blink = obj.timer < 30 and (obj.timer // 5) % 2 == 0
+                    color = (255, 0, 0) if blink else (40, 40, 40)
+                    pygame.draw.circle(self.screen, color, pos, 12)
+                    pygame.draw.circle(self.screen, (200, 200, 200), pos, 12, 2)
+
+    def draw_finished(self, model) -> None:
+        """Dessine l'écran de fin avec le vainqueur."""
+        self.screen.fill(COLOR_BG)
+        cx = WINDOW_WIDTH // 2
+        winner = model.race.winner
+        self.draw_text("Course terminée !", self.big_font, COLOR_ACCENT, (cx, 200))
+        self.draw_text(f"Le joueur {winner + 1} gagne !", self.big_font,
+                       model.cars[winner].color, (cx, 330))
+        self.draw_text("Entrée : retour au menu", self.font, COLOR_TEXT, (cx, 500))

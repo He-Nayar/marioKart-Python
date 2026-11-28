@@ -5,11 +5,18 @@ from model.terrain import Terrain
 
 class RoadTile:
 
-    def __init__(self, col: int, row: int, terrain:Terrain):
+    #def __init__(self, col: int, row: int, terrain:Terrain):
+        #self.col = col
+        #self.row = row
+        #self.terrain = terrain
+        #self.sprite: pygame.Surface | None = None
+#lizaaaa
+    def __init__(self, col: int, row: int, terrain: Terrain, block=None):
         self.col = col
         self.row = row
         self.terrain = terrain
-        self.sprite: pygame.Surface | None = None
+        self.block = block
+        self.sprite: pygame.Surface | None = None    
 
     def get_sprite(self, tile_size: int = TILE_SIZE) -> pygame.Surface:
         if self.sprite and self.sprite.get_width() == tile_size:
