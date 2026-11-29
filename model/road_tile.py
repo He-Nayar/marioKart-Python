@@ -10,7 +10,7 @@ class RoadTile:
         #self.row = row
         #self.terrain = terrain
         #self.sprite: pygame.Surface | None = None
-#lizaaaa
+        
     def __init__(self, col: int, row: int, terrain: Terrain, block=None):
         self.col = col
         self.row = row
