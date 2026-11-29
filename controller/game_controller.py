@@ -78,7 +78,6 @@
 #         pygame.quit()
 #         sys.exit()
 
-#lizzaaaa
 import pygame
 import sys
 from constants import (
