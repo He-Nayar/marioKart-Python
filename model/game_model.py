@@ -74,7 +74,7 @@ class GameModel:
             car.item = None
             item.use(car, self)    
 
-    # lizaaaa def update(self) -> None:
+    #def update(self) -> None:
     #     if self.state != GameState.RACING or self.circuit is None:
     #         return
         
