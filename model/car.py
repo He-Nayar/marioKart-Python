@@ -33,6 +33,10 @@ class Car:
         self.traction : float = TRACTION_DEFAUT
         self.item = None                # objet détenu (None = aucun)
         self.invincible_timer: int = 0  # images d'invincibilité restantes
+        # efffets speciaux qui seront actif jusqu au prochain point de passage
+        self.steering_blocked : bool = False # true si la direction ne reponds plus
+        self.brakes_blocked : bool = False # true si les friens ne repondent plus
+        self.engine_cut : bool = False # true si le moteur est coupe
 
     def get_tile_position(self) -> tuple[int, int]:
         """ Renvoie la case de la grille ou se trouve la voiture (col, row)"""
@@ -52,6 +56,7 @@ class Car:
         self.checkpoint_x =self.x
         self.checkpoint_y =self.y
         self.checkpoint_angle =self.angle
+        self.reset_effects()
 
     def respawn(self)-> None:
         """Remet la voiture au derniert point de passage"""
@@ -61,10 +66,28 @@ class Car:
         self.vx = 0.0 # remet ma voiture a l'arret
         self.vy = 0.0
         self.drifting = False
+        self.reset_effects()
 
     def boost(self) -> None:
         """Lance un boost pendant CAR_BOOST_DURATION images"""
         self.boost_timer = CAR_BOOST_DURATION
+
+    def block_steering(self) -> None:
+        """Bloque la direction jusqu au prochain passage"""
+        self.steering_blocked  = True
+    def block_brakes(self) -> None:
+        """Bloque les freins jusqu au prochain point de passage."""
+        self.brakes_blocked = True
+
+    def cut_engine(self) -> None:
+        """Coupe le moteur jusqu au prochain point de passage."""
+        self.engine_cut = True
+
+    def reset_effects(self) -> None:
+        """Annule tous les effets des blocs speciaux"""
+        self.steering_blocked = False
+        self.brakes_blocked = False
+        self.engine_cut = False
 
     def forward_speed(self) -> float :
         """Renvoie la vitesse vers l'avant, elle est négative en marche arriere"""
@@ -79,6 +102,8 @@ class Car:
 
     def accelerate(self) -> None:
         """Pousse la voiture vers l'avant"""
+        if self.engine_cut:
+            return
         rad = math.radians(self.angle)
         self.vx += self.traction * CAR_ACCELERATION * math.cos(rad)
         self.vy += self.traction * CAR_ACCELERATION * math.sin(rad)
@@ -86,6 +111,8 @@ class Car:
     # ajout des methodes pour les autres touches et directions
     def brakes(self) -> None:
         """Freine si la voiture avance sinon elle recule"""
+        if self.brakes_blocked:
+            return
         rad = math.radians(self.angle)
         if self.forward_speed()>0 :
             force = CAR_DECELERATION
@@ -98,10 +125,14 @@ class Car:
 
     def turn_left(self) -> None:
         """Braquage des roues vers la gauche"""
+        if self.steering_blocked:
+            return
         self.steering_angle = -BRAQUAGE_MAX  # on suit le repere de pygame donc y pointe vers le bas
     
     def turn_right(self) -> None:
         """Braquage des roues vers la droite"""
+        if self.steering_blocked:
+            return
         self.steering_angle = BRAQUAGE_MAX 
 
     def update_position(self) -> None:
