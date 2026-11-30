@@ -12,6 +12,9 @@ class Terrain:
     def apply_to(self,car):
         """Donne a la voiture les proprietes de ce terrain """
         car.set_grip(self.seuil,self.adherence,self.frottement,self.traction)
+    def draw(self, surface: pygame.Surface) -> None:
+        """Dessine le terrain sur l'image d'une case : une couleur unie."""
+        surface.fill(self.color)
 
 class Road(Terrain):
     def __init__(self):
@@ -61,4 +64,3 @@ class Wall(Terrain):
             offset = 0 if i%2 ==0 else brick_width//2
             for x in range (offset,size,brick_width):
                 pygame.draw.line(surface,joint,(x,y),(x,y+brick_height),2)
-                
