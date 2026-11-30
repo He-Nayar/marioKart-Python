@@ -51,7 +51,42 @@ class BoostBlock(Block):
         """lancere le boost de la voiture"""
         car.boost()
 
+class SteeringLockBlock(Block):
+    """ Direction bloque jusqu'au prochain point de passage """
+    def __int__(self):
+        """cree un bloc de direction bloquee"""
+        super().__init__("S")
 
+    def on_enter(self, car) -> None:
+        """ bloquee la direction de la voiture"""
+        car.block_steering()
 
+class BrakeLockBlock(Block):
+    """ freins bloquee jusqu'au prochain point de passage"""
+    def __init__(self):
+        """cree un bloc de freins bloquees"""
+        super().__init__("K")
 
+    def on_enter(self, car) -> None:
+        """bloque les friens"""
+        car.block_brakes()
 
+class EngineCutBlock(Block):
+    """moteur coupe jusqu'au prochain point de passage"""
+    def __init__(self):
+        """cree un bloc de moteur coupe"""
+        super().__init__("M")
+    def on_enter(self, car)-> None:
+        """coupe le moteur de la voiture"""
+        car.cut_engine()
+
+class ResetBlock(Block):
+    """Reinistialisation : anuule les effets des blocs speciaux"""
+    def __init__(self):
+        """cree un bloc de reinitialisation"""
+        super().__init__("X")
+
+    def on_enter(self, car)->None:
+        """annule direction bloquee, freins bloquees et moteur coupe""" 
+        car.reset_effects()
+           

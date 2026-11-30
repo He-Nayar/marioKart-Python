@@ -1,7 +1,8 @@
 from model.road_tile import RoadTile
 from constants import TILE_SIZE
 from model.terrain import Road, Grass, Dirt, Ice, Void
-from model.block import StartBlock, CheckpointBlock, FinishLineBlock, BoostBlock
+from model.block import (StartBlock, CheckpointBlock, FinishLineBlock, BoostBlock,
+                         SteeringLockBlock, BrakeLockBlock, EngineCutBlock, ResetBlock)
 from model.items import ItemBlock
 
 TERRAIN_LETTRES = {"R":Road, "G": Grass, "D": Dirt, "I": Ice,"V":Void}
@@ -17,6 +18,15 @@ def make_block(letter:str):
         return FinishLineBlock()
     if letter in CHECKPOINT_LETTRES:
         return CheckpointBlock(CHECKPOINT_LETTRES.index(letter))
+    """rajoute des blocs speciaux"""
+    if letter == "S":
+        return SteeringLockBlock()
+    if letter == "K":
+        return BrakeLockBlock()
+    if letter == "M":
+        return EngineCutBlock()
+    if letter == "X":
+        return ResetBlock()
     if letter == "?":
         return ItemBlock()
     return None
