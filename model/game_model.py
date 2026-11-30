@@ -2,6 +2,7 @@ from constants import GameState, GRID_ROWS, GRID_COLS,  CAR_COLOR_P1, CAR_COLOR_
 from model.car import Car
 from model.circuit import Circuit
 from model.race import Race #lizaaaaa a rajouteb cette classe Race que j ai cree
+from model.karts import KARTS
 
 #from model.road_tile import RoadTile
 #from model.terrain import Road, Grass, Dirt, Ice, Void
@@ -17,6 +18,7 @@ class GameModel:
         self.race: Race | None = None
         self.track_objects: list = []   # bananes et bombes posées sur la piste
         self.selected_circuit: int = 0  # circuit choisi dans le menu
+        self.selected_karts: list[int] = [1, 1]   # kart choisi par chaque joueur 
 
     def load_circuit(self, path:str="circuits/circuit1.txt") -> None:
         
@@ -64,8 +66,9 @@ class GameModel:
         """  place les deux voitures sur les blocs de depart 1&2 """
         col1, row1= self.circuit.find_start(1)
         col2, row2= self.circuit.find_start(2)
-        self.cars= [Car(col1, row1, CAR_COLOR_P1), Car(col2, row2, CAR_COLOR_P2)]
-
+        kart_p1 = KARTS[self.selected_karts[0]]   # classe du kart choisi par le joueur 1
+        kart_p2 = KARTS[self.selected_karts[1]]   # classe du kart choisi par le joueur 2
+        self.cars = [kart_p1(col1, row1, CAR_COLOR_P1), kart_p2(col2, row2, CAR_COLOR_P2)]
     def use_item(self, index: int) -> None:
         """Fait utiliser son objet au joueur index (0 = joueur 1, 1 = joueur 2)."""
         car = self.cars[index]

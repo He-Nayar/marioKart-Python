@@ -65,3 +65,5 @@ class HeavyKart(Car):
         pygame.draw.rect(surf, self.color, (4, 4, longueur - 8, largeur - 8), border_radius=3)  # carrosserie
         pygame.draw.rect(surf, (255, 255, 0), (longueur - 12, 4, 8, largeur - 8))               # nez jaune
         return surf
+    
+KARTS = [LightKart, MediumKart, HeavyKart]
