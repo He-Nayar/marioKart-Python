@@ -1,8 +1,8 @@
 import pygame
 import math
 from constants import (
-    CAR_ACCELERATION, CAR_WIDTH, CAR_HEIGHT, TILE_SIZE, CAR_DECELERATION, 
-    FROTTEMENT, BRAQUAGE_MAX, FACTEUR_DE_ROT, SEUIL_DERAPAGE, ADHERENCE_DERAPAGE,
+    CAR_WIDTH, CAR_HEIGHT, TILE_SIZE, CAR_DECELERATION, 
+    BRAQUAGE_MAX, SEUIL_DERAPAGE, ADHERENCE_DERAPAGE,
     FROTTEMENT_DERAPAGE, SEUIL_SORTIE_DERAPAGE, CAR_REVERSE_ACCELERATION,
     CAR_BOOST_ACCELERATION, CAR_BOOST_DURATION, TRACTION_DEFAUT, SLOW_DOWN_FACTOR
 )
@@ -40,6 +40,10 @@ class Car:
         # position a l image precedente pour revenir en arriere contre un mur
         self.prev_x : float = self.x
         self.prev_y : float = self.y
+        # proprietes du kart
+        self.acceleration : float = CAR_ACCELERATION    # acceleration du moteur
+        self.maniabilite : float = FACTEUR_DE_ROT       # vitesse de braquage
+        self.frottement_air : float = FROTTEMENT        # aerodynamisme (plus proche de 1 = moins freine)
 
     def get_tile_position(self) -> tuple[int, int]:
         """ Renvoie la case de la grille ou se trouve la voiture (col, row)"""
@@ -78,7 +82,7 @@ class Car:
         self.vx = 0.0
         self.vy = 0.0
         self.drifting = False
-        
+
     def boost(self) -> None:
         """Lance un boost pendant CAR_BOOST_DURATION images"""
         self.boost_timer = CAR_BOOST_DURATION
@@ -116,8 +120,8 @@ class Car:
         if self.engine_cut:
             return
         rad = math.radians(self.angle)
-        self.vx += self.traction * CAR_ACCELERATION * math.cos(rad)
-        self.vy += self.traction * CAR_ACCELERATION * math.sin(rad)
+        self.vx += self.traction * self.acceleration * math.cos(rad)
+        self.vy += self.traction * self.acceleration * math.sin(rad)
 
     # ajout des methodes pour les autres touches et directions
     def brakes(self) -> None:
@@ -156,8 +160,8 @@ class Car:
             self.vy += CAR_BOOST_ACCELERATION * math.sin(rad)
             self.boost_timer -=1
         #frottement de l'air sur les deux composantes
-        self.vx = self.vx * FROTTEMENT
-        self.vy = self.vy * FROTTEMENT
+        self.vx = self.vx * self.frottement_air
+        self.vy = self.vy * self.frottement_air
         #la voiture tourne selon sa vitesse vers l'avant et le braquage
         v = self.forward_speed()
         self.angle += FACTEUR_DE_ROT * v * self.steering_angle
