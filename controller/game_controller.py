@@ -161,6 +161,10 @@ class GameController:
             self.model.use_item(1)
         elif key == pygame.K_ESCAPE:
             self.model.state = GameState.MENU
+        elif key == pygame.K_e:        # joueur 1 retour au dernier point de passage
+            self.model.cars[0].respawn()
+        elif key == pygame.K_RSHIFT:   # joueur 2 retour au dernier point de passage
+            self.model.cars[1].respawn()
 
     def handle_finished_key(self, key: int) -> None:
         """Écran de fin : Entrée ou Échap ramène au menu."""
