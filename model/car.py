@@ -37,6 +37,9 @@ class Car:
         self.steering_blocked : bool = False # true si la direction ne reponds plus
         self.brakes_blocked : bool = False # true si les friens ne repondent plus
         self.engine_cut : bool = False # true si le moteur est coupe
+        # position a l image precedente pour revenir en arriere contre un mur
+        self.prev_x : float = self.x
+        self.prev_y : float = self.y
 
     def get_tile_position(self) -> tuple[int, int]:
         """ Renvoie la case de la grille ou se trouve la voiture (col, row)"""
@@ -68,6 +71,14 @@ class Car:
         self.drifting = False
         self.reset_effects()
 
+    def hit_wall(self) -> None:
+        """Remet la voiture a sa position de l image precedente pour les collisions"""
+        self.x = self.prev_x
+        self.y = self.prev_y
+        self.vx = 0.0
+        self.vy = 0.0
+        self.drifting = False
+        
     def boost(self) -> None:
         """Lance un boost pendant CAR_BOOST_DURATION images"""
         self.boost_timer = CAR_BOOST_DURATION
@@ -168,7 +179,10 @@ class Car:
             # en adherence la vitesse suit exactement le nez
             self.vx = v * math.cos(rad)
             self.vy = v * math.sin(rad)
-    
+        # on retient la position avant de bouger
+        self.prev_x = self.x
+        self.prev_y = self.y
+
         self.x += self.vx
         self.y += self.vy
         self.steering_angle = 0.0
