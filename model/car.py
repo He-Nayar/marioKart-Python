@@ -1,8 +1,8 @@
 import pygame
 import math
 from constants import (
-    CAR_WIDTH, CAR_HEIGHT, TILE_SIZE, CAR_DECELERATION, 
-    BRAQUAGE_MAX, SEUIL_DERAPAGE, ADHERENCE_DERAPAGE,
+    CAR_ACCELERATION, CAR_WIDTH, CAR_HEIGHT, TILE_SIZE, CAR_DECELERATION,
+    FROTTEMENT, BRAQUAGE_MAX, FACTEUR_DE_ROT, SEUIL_DERAPAGE, ADHERENCE_DERAPAGE,
     FROTTEMENT_DERAPAGE, SEUIL_SORTIE_DERAPAGE, CAR_REVERSE_ACCELERATION,
     CAR_BOOST_ACCELERATION, CAR_BOOST_DURATION, TRACTION_DEFAUT, SLOW_DOWN_FACTOR
 )
@@ -164,7 +164,7 @@ class Car:
         self.vy = self.vy * self.frottement_air
         #la voiture tourne selon sa vitesse vers l'avant et le braquage
         v = self.forward_speed()
-        self.angle += FACTEUR_DE_ROT * v * self.steering_angle
+        self.angle += self.maniabilite * v * self.steering_angle
         # l entree en derapage 
         if not self.drifting and abs(v*self.steering_angle) > self.seuil_derapage :
             self.drifting = True
