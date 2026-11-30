@@ -1,14 +1,16 @@
 import pygame
 from constants import TILE_SIZE
 from model.terrain import Terrain 
+from model.block import Block
 
 
 class RoadTile:
-
-    def __init__(self, col: int, row: int, terrain:Terrain):
+    """ cree une case avec sa position son terrain et son block"""
+    def __init__(self, col: int, row: int, terrain:Terrain, block: Block | None = None):
         self.col = col
         self.row = row
         self.terrain = terrain
+        self.block = block
         self.sprite: pygame.Surface | None = None
 
     def get_sprite(self, tile_size: int = TILE_SIZE) -> pygame.Surface:
