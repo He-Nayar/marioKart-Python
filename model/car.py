@@ -1,10 +1,10 @@
 import pygame
 import math
 from constants import (
-    CAR_ACCELERATION, CAR_WIDTH, CAR_HEIGHT, TILE_SIZE, CAR_DECELERATION, 
+    CAR_ACCELERATION, CAR_WIDTH, CAR_HEIGHT, TILE_SIZE, CAR_DECELERATION,
     FROTTEMENT, BRAQUAGE_MAX, FACTEUR_DE_ROT, SEUIL_DERAPAGE, ADHERENCE_DERAPAGE,
     FROTTEMENT_DERAPAGE, SEUIL_SORTIE_DERAPAGE, CAR_REVERSE_ACCELERATION,
-    CAR_BOOST_ACCELERATION, CAR_BOOST_DURATION, TRACTION_DEFAUT
+    CAR_BOOST_ACCELERATION, CAR_BOOST_DURATION, TRACTION_DEFAUT, SLOW_DOWN_FACTOR
 )
 
 
@@ -31,6 +31,19 @@ class Car:
         self.checkpoint_angle : float = self.angle
         self.boost_timer : int = 0 # nombre d'images de boost restantes
         self.traction : float = TRACTION_DEFAUT
+        self.item = None                # objet détenu (None = aucun)
+        self.invincible_timer: int = 0  # images d'invincibilité restantes
+        # efffets speciaux qui seront actif jusqu au prochain point de passage
+        self.steering_blocked : bool = False # true si la direction ne reponds plus
+        self.brakes_blocked : bool = False # true si les friens ne repondent plus
+        self.engine_cut : bool = False # true si le moteur est coupe
+        # position a l image precedente pour revenir en arriere contre un mur
+        self.prev_x : float = self.x
+        self.prev_y : float = self.y
+        # proprietes du kart
+        self.acceleration : float = CAR_ACCELERATION    # acceleration du moteur
+        self.maniabilite : float = FACTEUR_DE_ROT       # vitesse de braquage
+        self.frottement_air : float = FROTTEMENT        # aerodynamisme (plus proche de 1 = moins freine)
 
     def get_tile_position(self) -> tuple[int, int]:
         """ Renvoie la case de la grille ou se trouve la voiture (col, row)"""
@@ -50,6 +63,7 @@ class Car:
         self.checkpoint_x =self.x
         self.checkpoint_y =self.y
         self.checkpoint_angle =self.angle
+        self.reset_effects()
 
     def respawn(self)-> None:
         """Remet la voiture au derniert point de passage"""
@@ -59,10 +73,36 @@ class Car:
         self.vx = 0.0 # remet ma voiture a l'arret
         self.vy = 0.0
         self.drifting = False
+        self.reset_effects()
+
+    def hit_wall(self) -> None:
+        """Remet la voiture a sa position de l image precedente pour les collisions"""
+        self.x = self.prev_x
+        self.y = self.prev_y
+        self.vx = 0.0
+        self.vy = 0.0
+        self.drifting = False
 
     def boost(self) -> None:
         """Lance un boost pendant CAR_BOOST_DURATION images"""
         self.boost_timer = CAR_BOOST_DURATION
+
+    def block_steering(self) -> None:
+        """Bloque la direction jusqu au prochain passage"""
+        self.steering_blocked  = True
+    def block_brakes(self) -> None:
+        """Bloque les freins jusqu au prochain point de passage."""
+        self.brakes_blocked = True
+
+    def cut_engine(self) -> None:
+        """Coupe le moteur jusqu au prochain point de passage."""
+        self.engine_cut = True
+
+    def reset_effects(self) -> None:
+        """Annule tous les effets des blocs speciaux"""
+        self.steering_blocked = False
+        self.brakes_blocked = False
+        self.engine_cut = False
 
     def forward_speed(self) -> float :
         """Renvoie la vitesse vers l'avant, elle est négative en marche arriere"""
@@ -77,13 +117,17 @@ class Car:
 
     def accelerate(self) -> None:
         """Pousse la voiture vers l'avant"""
+        if self.engine_cut:
+            return
         rad = math.radians(self.angle)
-        self.vx += self.traction * CAR_ACCELERATION * math.cos(rad)
-        self.vy += self.traction * CAR_ACCELERATION * math.sin(rad)
+        self.vx += self.traction * self.acceleration * math.cos(rad)
+        self.vy += self.traction * self.acceleration * math.sin(rad)
 
     # ajout des methodes pour les autres touches et directions
     def brakes(self) -> None:
         """Freine si la voiture avance sinon elle recule"""
+        if self.brakes_blocked:
+            return
         rad = math.radians(self.angle)
         if self.forward_speed()>0 :
             force = CAR_DECELERATION
@@ -96,25 +140,31 @@ class Car:
 
     def turn_left(self) -> None:
         """Braquage des roues vers la gauche"""
+        if self.steering_blocked:
+            return
         self.steering_angle = -BRAQUAGE_MAX  # on suit le repere de pygame donc y pointe vers le bas
     
     def turn_right(self) -> None:
         """Braquage des roues vers la droite"""
+        if self.steering_blocked:
+            return
         self.steering_angle = BRAQUAGE_MAX 
 
     def update_position(self) -> None:
         """Mets a jour la voiture a chaque image en prenant en compte le frottement, la rotation, derapage et le deplacement"""
+        if self.invincible_timer > 0:
+            self.invincible_timer -= 1
         if self.boost_timer > 0 :
             rad = math.radians(self.angle)
             self.vx += CAR_BOOST_ACCELERATION * math.cos(rad)
             self.vy += CAR_BOOST_ACCELERATION * math.sin(rad)
             self.boost_timer -=1
         #frottement de l'air sur les deux composantes
-        self.vx = self.vx * FROTTEMENT
-        self.vy = self.vy * FROTTEMENT
+        self.vx = self.vx * self.frottement_air
+        self.vy = self.vy * self.frottement_air
         #la voiture tourne selon sa vitesse vers l'avant et le braquage
         v = self.forward_speed()
-        self.angle += FACTEUR_DE_ROT * v * self.steering_angle
+        self.angle += self.maniabilite * v * self.steering_angle
         # l entree en derapage 
         if not self.drifting and abs(v*self.steering_angle) > self.seuil_derapage :
             self.drifting = True
@@ -133,10 +183,33 @@ class Car:
             # en adherence la vitesse suit exactement le nez
             self.vx = v * math.cos(rad)
             self.vy = v * math.sin(rad)
-    
+        # on retient la position avant de bouger
+        self.prev_x = self.x
+        self.prev_y = self.y
+
         self.x += self.vx
         self.y += self.vy
         self.steering_angle = 0.0
+
+    def slow_down(self) -> None:
+        """Ralentit fortement la voiture (banane), sauf si elle est invincible."""
+        if self.invincible_timer > 0:
+            return
+        self.vx *= SLOW_DOWN_FACTOR
+        self.vy *= SLOW_DOWN_FACTOR
+
+    def stop(self) -> None:
+        """Arrête la voiture (bombe), sauf si elle est invincible."""
+        if self.invincible_timer > 0:
+            return
+        self.vx = 0.0
+        self.vy = 0.0
+
+    def make_invincible(self, duree: int) -> None:
+        """Rend la voiture invincible pendant duree images (étoile)."""
+        self.invincible_timer = duree 
+
+
     def build_sprite(self) -> pygame.Surface:
         """ dessine l image de la voiture"""
         surf = pygame.Surface((CAR_HEIGHT, CAR_WIDTH), pygame.SRCALPHA)

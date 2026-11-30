@@ -2,6 +2,7 @@ from model.road_tile import RoadTile
 from constants import TILE_SIZE
 from model.terrain import Road, Grass, Dirt, Ice, Void
 from model.block import StartBlock, CheckpointBlock, FinishLineBlock, BoostBlock
+from model.items import ItemBlock
 
 TERRAIN_LETTRES = {"R":Road, "G": Grass, "D": Dirt, "I": Ice,"V":Void}
 CHECKPOINT_LETTRES = "abcdefjhig"
@@ -16,6 +17,8 @@ def make_block(letter:str):
         return FinishLineBlock()
     if letter in CHECKPOINT_LETTRES:
         return CheckpointBlock(CHECKPOINT_LETTRES.index(letter))
+    if letter == "?":
+        return ItemBlock()
     return None
 
 class Circuit:
@@ -30,9 +33,13 @@ class Circuit:
         """ cree un circuit apartire du fichier text"""
         with open(path, encoding="utf-8")as file:
             text = file.read()
-        terrain_part, block_part = text.strip().split("\n\n")
-        terrain_lines= terrain_part.splitlines()
-        block_lines = block_part.splitlines()
+        # terrain_part, block_part = text.strip().split("\n\n")
+        # terrain_lines= terrain_part.splitlines()
+        # block_lines = block_part.splitlines()lizaaa    
+        lines = text.strip().splitlines()
+        sep = next(i for i, line in enumerate(lines) if line.strip() == "")
+        terrain_lines = lines[:sep]
+        block_lines = [line for line in lines[sep + 1:] if line.strip() != ""]
 
         grid=[]
         for row in range (len(terrain_lines)):

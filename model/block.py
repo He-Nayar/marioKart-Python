@@ -6,9 +6,9 @@ class Block(ABC):
         """Enregistrer la mlettre afficher sur la case """
         self.letter=letter 
 
-        @abstractmethod
-        def on_enter(self,car) -> None :
-            """Effet du bloc sur la voiture"""
+    @abstractmethod
+    def on_enter(self,car) -> None :
+        """Effet du bloc sur la voiture"""
 
 class StartBlock(Block):
     """ Bloc de depart : ou demarre le joueur 1 ou 2"""
@@ -20,8 +20,7 @@ class StartBlock(Block):
 
     def on_enter(self,car) -> None:
         """ le depart est pris comme un checkpoint"""
-        def on_enter(self, car) ->None:
-            car.set_checkpoint()
+        car.set_checkpoint()
 
 
 class CheckpointBlock(Block):
@@ -32,8 +31,8 @@ class CheckpointBlock(Block):
          self.number= number
 
     def on_enter(self,car):
-         """on enregistre ce dernier point de passage"""
-         car.set_checkpoint()
+        """on enregistre ce dernier point de passage"""
+        car.set_checkpoint()
 
 class FinishLineBlock(Block):
     """ligne d'arriver """

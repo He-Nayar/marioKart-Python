@@ -46,9 +46,15 @@ class GameView:
         for row_idx, row in enumerate(model.circuit.grid):
             for col_idx, tile in enumerate(row):
                 sprite = tile.get_sprite(TILE_SIZE)
-                self.screen.blit(
-                    sprite, (col_idx * TILE_SIZE, row_idx * TILE_SIZE))
-
+                x = col_idx*TILE_SIZE
+                y = row_idx*TILE_SIZE
+                self.screen.blit(sprite, (x,y))
+                """ ajouter l'affichage du bloc """
+                # affichage de la lettre du bloc
+                if tile.block is not None:
+                    text= self.font.render(tile.block.letter, True, COLOR_TEXT)
+                    center = (x+ TILE_SIZE//2, y+ TILE_SIZE//2)
+                    self.screen.blit(text, text.get_rect(center=center))
         for car in model.cars:
             surf, rect = car.get_rotated_sprite()
             self.screen.blit(surf, rect)
