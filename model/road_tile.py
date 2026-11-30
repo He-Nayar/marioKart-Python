@@ -21,7 +21,7 @@ class RoadTile:
         if self.sprite and self.sprite.get_width() == tile_size:
             return self.sprite
         surface = pygame.Surface((tile_size, tile_size))
-        surface.fill(self.terrain.color)
+        surface.terrain.drow(surface)
         r, g, b = self.terrain.color
         border = (max(r - 20, 0), max(g - 20, 0), max(b - 20, 0))
         pygame.draw.rect(surface, border, surface.get_rect(), 1)
