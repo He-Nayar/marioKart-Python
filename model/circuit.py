@@ -1,11 +1,11 @@
 from model.road_tile import RoadTile
 from constants import TILE_SIZE
-from model.terrain import Road, Grass, Dirt, Ice, Void
+from model.terrain import Road, Grass, Dirt, Ice, Void, Wall
 from model.block import (StartBlock, CheckpointBlock, FinishLineBlock, BoostBlock,
                          SteeringLockBlock, BrakeLockBlock, EngineCutBlock, ResetBlock)
 from model.items import ItemBlock
 
-TERRAIN_LETTRES = {"R":Road, "G": Grass, "D": Dirt, "I": Ice,"V":Void}
+TERRAIN_LETTRES = {"R":Road, "G": Grass, "D": Dirt, "I": Ice,"V":Void, "W":Wall}
 CHECKPOINT_LETTRES = "abcdefjhig"
 
 def make_block(letter:str):

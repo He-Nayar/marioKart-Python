@@ -53,7 +53,7 @@ class BoostBlock(Block):
 
 class SteeringLockBlock(Block):
     """ Direction bloque jusqu'au prochain point de passage """
-    def __int__(self):
+    def __init__(self):
         """cree un bloc de direction bloquee"""
         super().__init__("S")
 
@@ -89,4 +89,3 @@ class ResetBlock(Block):
     def on_enter(self, car)->None:
         """annule direction bloquee, freins bloquees et moteur coupe""" 
         car.reset_effects()
-           
