@@ -100,6 +100,21 @@ class Car:
         """Coupe le moteur jusqu au prochain point de passage."""
         self.engine_cut = True
 
+    def active_effects(self) -> list[str]:
+        """Renvoie la liste des effets actifs sur la voiture pour les afficher"""
+        effects = []
+        if self.steering_blocked:
+            effects.append("Direction bloquee")
+        if self.brakes_blocked:
+            effects.append("Freins bloques")
+        if self.engine_cut:
+            effects.append("Moteur coupe")
+        if self.boost_timer > 0:
+            effects.append("Boost")
+        if self.invincible_timer > 0:
+            effects.append("Invincible")
+        return effects
+    
     def reset_effects(self) -> None:
         """Annule tous les effets des blocs speciaux"""
         self.steering_blocked = False

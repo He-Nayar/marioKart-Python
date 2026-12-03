@@ -72,15 +72,20 @@ class HudView:
 
     def draw_player_panel(self, index: int, car, race, x: int) -> None:
         """Dessine le panneau d'un joueur : numéro de tour et objet détenu."""
-        rect = pygame.Rect(x, 10, 340, 44)
+        rect = pygame.Rect(x, 6, 340, 52)
         pygame.draw.rect(self.screen, COLOR_PANEL, rect, border_radius=6)
         pygame.draw.rect(self.screen, car.color, rect, 2, border_radius=6)
         lap = min(race.progress[index].laps + 1, race.total_laps)
         item = car.item.name if car.item is not None else "-"
         text = f"J{index + 1}   Tour {lap}/{race.total_laps}   Objet : {item}"
         surf = self.small_font.render(text, True, COLOR_TEXT)
-        self.screen.blit(surf, surf.get_rect(midleft=(x + 10, 32)))
-
+        self.screen.blit(surf, surf.get_rect(midleft=(x + 10, 21)))
+        # deuxieme ligne : les effets actifs sur la voiture
+        effects = car.active_effects()
+        if effects:
+            surf = self.small_font.render(" / ".join(effects), True, COLOR_ACCENT)
+            self.screen.blit(surf, surf.get_rect(midleft=(x + 10, 43)))
+                    
     def draw_track_objects(self, model) -> None:
         """Dessine les bananes et les bombes posées sur la piste."""
         for obj in model.track_objects:
