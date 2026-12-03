@@ -61,4 +61,6 @@ RARITY_WEIGHTS = {"commun": 60, "rare": 25, "epique": 10, "legendaire": 5}
 CIRCUITS = [
     ("Circuit 1", "circuits/circuit1.txt"),
     ("Circuit 2", "circuits/circuit2.txt"),
+    ("Circuit 3", "circuits/circuit3.txt"),
+    ("Stade A1", "circuits/circuit4.txt"),    
 ]
