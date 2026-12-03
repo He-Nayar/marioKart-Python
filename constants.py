@@ -31,6 +31,7 @@ TRACTION_DEFAUT = 1.0 #traction par defaut de la route qui est a 100% pour les f
 class GameState:
     MENU = "menu"
     CIRCUIT_SELECT = "circuit_select"
+    KART_SELECT = "kart_select"
     RACING = "racing"
     FINISHED = "finished"
 

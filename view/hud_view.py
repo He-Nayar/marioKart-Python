@@ -4,6 +4,8 @@ from constants import (
     COLOR_PANEL_BORDER, CIRCUITS, BOMB_RADIUS
 )
 from model.items import PlacedBanana, PlacedBomb
+from model.karts import KARTS
+from constants import CAR_COLOR_P1, CAR_COLOR_P2
 
 
 class HudView:
@@ -38,6 +40,27 @@ class HudView:
         self.draw_text("Haut / Bas : choisir     Entrée : jouer     Échap : retour",
                        self.small_font, COLOR_TEXT, (cx, 650))
 
+    def draw_kart_select(self, model) -> None:
+        """Dessine l ecran de choix du kart des deux joueurs"""
+        self.screen.fill(COLOR_BG)
+        cx = WINDOW_WIDTH // 2
+        self.draw_text("Choix des karts", self.big_font, COLOR_ACCENT, (cx, 150))
+        for player in (0, 1):
+            x = WINDOW_WIDTH // 4 if player == 0 else 3 * WINDOW_WIDTH // 4
+            color = CAR_COLOR_P1 if player == 0 else CAR_COLOR_P2
+            kart_class = KARTS[model.selected_karts[player]]
+            self.draw_text(f"Joueur {player + 1}", self.font, COLOR_TEXT, (x, 260))
+            rect = pygame.Rect(0, 0, 300, 220)
+            rect.center = (x, 420)
+            pygame.draw.rect(self.screen, COLOR_PANEL, rect, border_radius=8)
+            pygame.draw.rect(self.screen, COLOR_ACCENT, rect, 3, border_radius=8)
+            kart = kart_class(0, 0, color)   # kart temporaire, juste pour son image
+            image = pygame.transform.scale_by(kart.sprite, 2)
+            self.screen.blit(image, image.get_rect(center=(x, 390)))
+            self.draw_text(f"<  {kart_class.NAME}  >", self.font, COLOR_ACCENT, (x, 480))
+        self.draw_text("Joueur 1 : Q / D     Joueur 2 : gauche / droite     Entree : jouer     Echap : retour",
+                       self.small_font, COLOR_TEXT, (cx, 650))
+        
     def draw_race(self, model) -> None:
         """Dessine par-dessus la course : objets posés, invincibilité, panneaux des joueurs."""
         self.draw_track_objects(model)

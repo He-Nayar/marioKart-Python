@@ -88,6 +88,7 @@ from model.game_model import GameModel
 from view.game_view import GameView
 from view.hud_view import HudView
 from controller.input_handler import InputHandler, MAPPING_P1, MAPPING_P2
+from model.karts import KARTS
 
 
 class GameController:
@@ -127,6 +128,8 @@ class GameController:
             self.handle_menu_key(key)
         elif state == GameState.CIRCUIT_SELECT:
             self.handle_circuit_key(key)
+        elif state == GameState.KART_SELECT:
+            self.handle_kart_key(key)            
         elif state == GameState.RACING:
             self.handle_racing_key(key)
         elif state == GameState.FINISHED:
@@ -140,19 +143,35 @@ class GameController:
             self.quit()
 
     def handle_circuit_key(self, key: int) -> None:
-        """Choix du circuit : haut/bas change, Entrée lance la course, Échap revient."""
+        """Choix du circuit haut/bas change, Entree passe au choix des karts, echap revient"""
         nb = len(CIRCUITS)
         if key == pygame.K_DOWN:
             self.model.selected_circuit = (self.model.selected_circuit + 1) % nb
         elif key == pygame.K_UP:
             self.model.selected_circuit = (self.model.selected_circuit - 1) % nb
         elif key == pygame.K_RETURN:
+            self.model.state = GameState.KART_SELECT
+        elif key == pygame.K_ESCAPE:
+            self.model.state = GameState.MENU
+    
+    def handle_kart_key(self, key: int) -> None:
+        """Choix des karts Q/D (joueur 1) et gauche/droite (joueur 2) changent le kart, Entree lance la course."""
+        nb = len(KARTS)
+        if key in (pygame.K_q, pygame.K_a):
+            self.model.selected_karts[0] = (self.model.selected_karts[0] - 1) % nb
+        elif key == pygame.K_d:
+            self.model.selected_karts[0] = (self.model.selected_karts[0] + 1) % nb
+        elif key == pygame.K_LEFT:
+            self.model.selected_karts[1] = (self.model.selected_karts[1] - 1) % nb
+        elif key == pygame.K_RIGHT:
+            self.model.selected_karts[1] = (self.model.selected_karts[1] + 1) % nb
+        elif key == pygame.K_RETURN:
             path = CIRCUITS[self.model.selected_circuit][1]
             self.model.load_circuit(path)
             self.model.state = GameState.RACING
         elif key == pygame.K_ESCAPE:
-            self.model.state = GameState.MENU
-
+            self.model.state = GameState.CIRCUIT_SELECT
+    
     def handle_racing_key(self, key: int) -> None:
         """En course : Espace (joueur 1) et Entrée (joueur 2) utilisent l'objet."""
         if key == pygame.K_SPACE:
@@ -197,6 +216,8 @@ class GameController:
         state = self.model.state
         if state == GameState.CIRCUIT_SELECT:
             self.hud.draw_circuit_select(self.model)
+        elif state == GameState.KART_SELECT:
+            self.hud.draw_kart_select(self.model)        
         elif state == GameState.FINISHED:
             self.hud.draw_finished(self.model)
         else:
