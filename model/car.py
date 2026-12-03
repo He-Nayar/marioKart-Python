@@ -168,7 +168,6 @@ class Car:
         # l entree en derapage 
         if not self.drifting and abs(v*self.steering_angle) > self.seuil_derapage :
             self.drifting = True
-            print(" derapage ")
         rad = math.radians(self.angle)
         if self.drifting:
             self.vx = self.vx * self.frottement_derapage
@@ -178,7 +177,6 @@ class Car:
             self.vy += self.adherence_derapage * (v * math.sin(rad) - self.vy)
             if abs(self.lateral_speed()) < SEUIL_SORTIE_DERAPAGE and abs(v * self.steering_angle) <= self.seuil_derapage:
                 self.drifting = False # sortir de derapage
-                print("fin de derapage")
         else:
             # en adherence la vitesse suit exactement le nez
             self.vx = v * math.cos(rad)
