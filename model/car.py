@@ -40,6 +40,7 @@ class Car:
         # position a l image precedente pour revenir en arriere contre un mur
         self.prev_x : float = self.x
         self.prev_y : float = self.y
+        self.against_wall : bool = False   # True si la voiture vient de toucher un mur        
         # proprietes du kart
         self.acceleration : float = CAR_ACCELERATION    # acceleration du moteur
         self.maniabilite : float = FACTEUR_DE_ROT       # vitesse de braquage
@@ -82,6 +83,7 @@ class Car:
         self.vx = 0.0
         self.vy = 0.0
         self.drifting = False
+        self.against_wall = True
 
     def boost(self) -> None:
         """Lance un boost pendant CAR_BOOST_DURATION images"""
@@ -164,7 +166,12 @@ class Car:
         self.vy = self.vy * self.frottement_air
         #la voiture tourne selon sa vitesse vers l'avant et le braquage
         v = self.forward_speed()
-        self.angle += self.maniabilite * v * self.steering_angle
+        # contre un mur, on peut pivoter comme si on roulait doucement
+        v_rot = v
+        if self.against_wall and abs(v) < 1.0:
+            v_rot = 1.0
+        self.angle += self.maniabilite * v_rot * self.steering_angle
+        self.against_wall = False       
         # l entree en derapage 
         if not self.drifting and abs(v*self.steering_angle) > self.seuil_derapage :
             self.drifting = True
