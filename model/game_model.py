@@ -98,7 +98,7 @@ class GameModel:
         """Met à jour les voitures, la course et les objets posés, pour une image."""
         if self.state != GameState.RACING or self.circuit is None:
             return
-
+        self.race.tick()
         for i, car in enumerate(self.cars):
             col, row = car.get_tile_position()
             tile = self.circuit.get_tile(col, row)

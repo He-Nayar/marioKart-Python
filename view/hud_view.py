@@ -5,7 +5,7 @@ from constants import (
 )
 from model.items import PlacedBanana, PlacedBomb
 from model.karts import KARTS
-from constants import CAR_COLOR_P1, CAR_COLOR_P2
+from constants import CAR_COLOR_P1, CAR_COLOR_P2,WINDOW_HEIGHT, FPS
 
 
 class HudView:
@@ -88,7 +88,19 @@ class HudView:
                 pygame.draw.circle(self.screen, COLOR_ACCENT, (int(car.x), int(car.y)), 34, 3)
             x = 10 if i == 0 else WINDOW_WIDTH - 350
             self.draw_player_panel(i, car, model.race, x)
-
+        race = model.race
+        cx = WINDOW_WIDTH // 2
+        # chrono en haut au milieu
+        self.draw_text(race.time_text(), self.font, COLOR_TEXT, (cx, 30))
+        # compte a rebours au milieu de l'ecran, puis GO pendant 1 seconde
+        if race.countdown > 0:
+            pygame.draw.circle(self.screen, COLOR_PANEL, (cx, WINDOW_HEIGHT // 2), 50)
+            number = (race.countdown - 1) // FPS + 1
+            self.draw_text(str(number), self.big_font, COLOR_ACCENT, (cx, WINDOW_HEIGHT // 2))
+        elif race.frames < FPS:
+            pygame.draw.circle(self.screen, COLOR_PANEL, (cx, WINDOW_HEIGHT // 2), 70)
+            self.draw_text("GO !", self.big_font, COLOR_ACCENT, (cx, WINDOW_HEIGHT // 2))
+           
     def draw_player_panel(self, index: int, car, race, x: int) -> None:
         """Dessine le panneau d'un joueur : numéro de tour et objet détenu et effets actifs."""
         rect = pygame.Rect(x, 6, 340, 52)
@@ -129,4 +141,5 @@ class HudView:
         self.draw_text("Course terminée !", self.big_font, COLOR_ACCENT, (cx, 200))
         self.draw_text(f"Le joueur {winner + 1} gagne !", self.big_font,
                        model.cars[winner].color, (cx, 330))
+        self.draw_text(f"Temps : {model.race.time_text()}", self.font, COLOR_TEXT, (cx, 420))
         self.draw_text("Entrée : retour au menu", self.font, COLOR_TEXT, (cx, 500))

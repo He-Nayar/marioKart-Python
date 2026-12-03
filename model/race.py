@@ -1,4 +1,4 @@
-from constants import NB_TOURS
+from constants import NB_TOURS, FPS
 from model.block import CheckpointBlock, FinishLineBlock
 
 
@@ -21,7 +21,24 @@ class Race:
         self.nb_checkpoints = nb_checkpoints
         self.total_laps = total_laps
         self.winner: int | None = None  # indice du gagnant, None tant que personne n'a fini
+        self.countdown: int = 3 * FPS   # compte a rebours avant le depart en images
+        self.frames: int = 0            # chrono de la course en images
 
+    def tick(self) -> None:
+        """Avance d'une image d'abord le compte a rebours, puis le chrono"""
+        if self.countdown > 0:
+            self.countdown -= 1
+        else:
+            self.frames += 1
+
+    def is_started(self) -> bool:
+        """Renvoie True quand le compte a rebours est fini"""
+        return self.countdown == 0
+
+    def time_text(self) -> str:
+        """Renvoie le temps de course en secondes'"""
+        return f"{self.frames / FPS:.2f} s"
+    
     @classmethod
     def from_circuit(cls, circuit, nb_cars: int) -> "Race":
         """Crée la course en comptant les points de passage distincts du circuit."""

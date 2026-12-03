@@ -196,8 +196,9 @@ class GameController:
             return
         p1_input = self.input_p1.get_inputs()
         p2_input = self.input_p2.get_inputs()
-        self.apply_input(self.model.cars[0], p1_input)
-        self.apply_input(self.model.cars[1], p2_input)
+        if self.model.race.is_started():   # les voitures ne bougent pas pendant le 3-2-1
+            self.apply_input(self.model.cars[0], p1_input)
+            self.apply_input(self.model.cars[1], p2_input)        
         self.model.update()
 
     def apply_input(self, car, player_input) -> None:
