@@ -45,6 +45,11 @@ class HudView:
         self.screen.fill(COLOR_BG)
         cx = WINDOW_WIDTH // 2
         self.draw_text("Choix des karts", self.big_font, COLOR_ACCENT, (cx, 150))
+        # valeurs max parmi tous les karts la meilleure barre sera pleine
+        all_karts = [k(0, 0, CAR_COLOR_P1) for k in KARTS]
+        max_acc = max(k.acceleration for k in all_karts)
+        max_mani = max(k.maniabilite for k in all_karts)
+        max_vit = max(k.max_speed() for k in all_karts)        
         for player in (0, 1):
             x = WINDOW_WIDTH // 4 if player == 0 else 3 * WINDOW_WIDTH // 4
             color = CAR_COLOR_P1 if player == 0 else CAR_COLOR_P2
@@ -58,9 +63,23 @@ class HudView:
             image = pygame.transform.scale_by(kart.sprite, 2)
             self.screen.blit(image, image.get_rect(center=(x, 390)))
             self.draw_text(f"<  {kart_class.NAME}  >", self.font, COLOR_ACCENT, (x, 480))
+            left = x - 130
+            self.draw_stat_bar("Acceleration", kart.acceleration, max_acc, left, 555)
+            self.draw_stat_bar("Maniabilite", kart.maniabilite, max_mani, left, 582)
+            self.draw_stat_bar("Vitesse max", kart.max_speed(), max_vit, left, 609)            
         self.draw_text("Joueur 1 : Q / D     Joueur 2 : gauche / droite     Entree : jouer     Echap : retour",
                        self.small_font, COLOR_TEXT, (cx, 650))
-        
+
+    def draw_stat_bar(self, label: str, value: float, max_value: float, x: int, y: int) -> None:
+        """Dessine une les stats son nom a gauche et une barre remplie selon la valeur"""
+        surf = self.small_font.render(label, True, COLOR_TEXT)
+        self.screen.blit(surf, surf.get_rect(midleft=(x, y)))
+        fond = pygame.Rect(x + 120, y - 6, 140, 12)
+        pygame.draw.rect(self.screen, COLOR_PANEL_BORDER, fond, border_radius=4)
+        largeur = int(140 * value / max_value)
+        barre = pygame.Rect(x + 120, y - 6, largeur, 12)
+        pygame.draw.rect(self.screen, COLOR_ACCENT, barre, border_radius=4)
+
     def draw_race(self, model) -> None:
         """Dessine par-dessus la course : objets posés, invincibilité, panneaux des joueurs."""
         self.draw_track_objects(model)

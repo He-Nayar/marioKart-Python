@@ -131,7 +131,10 @@ class Car:
         rad = math.radians(self.angle)
         return -self.vx * math.sin(rad) + self.vy * math.cos(rad)
 
-
+    def max_speed(self) -> float:
+        """Renvoie la vitesse maximale que la voiture peut atteindre en ligne droite"""
+        return self.acceleration * self.frottement_air / (1 - self.frottement_air)
+    
     def accelerate(self) -> None:
         """Pousse la voiture vers l'avant"""
         if self.engine_cut:
