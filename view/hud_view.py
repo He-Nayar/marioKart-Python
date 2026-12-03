@@ -71,7 +71,7 @@ class HudView:
             self.draw_player_panel(i, car, model.race, x)
 
     def draw_player_panel(self, index: int, car, race, x: int) -> None:
-        """Dessine le panneau d'un joueur : numéro de tour et objet détenu."""
+        """Dessine le panneau d'un joueur : numéro de tour et objet détenu et effets actifs."""
         rect = pygame.Rect(x, 6, 340, 52)
         pygame.draw.rect(self.screen, COLOR_PANEL, rect, border_radius=6)
         pygame.draw.rect(self.screen, car.color, rect, 2, border_radius=6)
@@ -85,7 +85,7 @@ class HudView:
         if effects:
             surf = self.small_font.render(" / ".join(effects), True, COLOR_ACCENT)
             self.screen.blit(surf, surf.get_rect(midleft=(x + 10, 43)))
-                    
+
     def draw_track_objects(self, model) -> None:
         """Dessine les bananes et les bombes posées sur la piste."""
         for obj in model.track_objects:
