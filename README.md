@@ -69,9 +69,9 @@ Le jeu se lance depuis le dossier du projet, car les circuits sont lus dans `cir
 
   | Kart | Accélération | Maniabilité | Aérodynamisme | Design |
   | --- | --- | --- | --- | --- |
-  | Léger | forte (0.07) | tourne serré (0.025) | sensible à l'air (0.97) : vitesse max plus basse | petit, bande blanche |
-  | Moyen | moyenne (0.05) | moyenne (0.02) | moyen (0.98) | taille normale, aileron noir |
-  | Lourd | faible (0.035) | tourne large (0.016) | peu sensible à l'air (0.988) : vitesse max la plus haute | gros, pare-chocs gris |
+  | Léger | forte (0.11) | tourne serré (0.025) | sensible à l'air (0.97) : vitesse max plus basse | petit, bande blanche |
+  | Moyen | moyenne (0.08) | moyenne (0.02) | moyen (0.98) | taille normale, aileron noir |
+  | Lourd | faible (0.056) | tourne large (0.016) | peu sensible à l'air (0.988) : vitesse max la plus haute | gros, pare-chocs gris |
 
 - **Blocs à effet spécial** : direction bloquée, freins bloqués, moteur coupé, réinitialisation. Les effets durent jusqu'au prochain point de passage ou jusqu'à un bloc de réinitialisation.
 - **Murs** : terrain infranchissable dessiné en briques ; la voiture qui entre dans un mur est remise à sa position précédente et arrêtée.

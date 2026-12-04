@@ -18,22 +18,22 @@ class Terrain:
 
 class Road(Terrain):
     def __init__(self):
-        super().__init__("route",(80,80,90),60,0.05,0.95,1.0)
+        super().__init__("route",(80,80,90),90,0.05,0.985,1.0)
 
 class Grass(Terrain):
     """ Herb : facile de deraper"""
     def __init__(self):
-        super().__init__("herb", (60,160,60),40,0.04,0.97,0.7)
+        super().__init__("herb", (60,160,60),40,0.04,0.99,0.85)
 
 class Dirt(Terrain):
     """ Terre : tres facile a ce derapper """
     def __init__(self):
-        super().__init__("Terre",(140,90,40),25,0.03,0.985,0.7)
+        super().__init__("Terre",(140,90,40),25,0.03,0.993,0.8)
 
 class Ice(Terrain):
     """Glace : faible traction, presque aucun frottement en derapage."""
     def __init__(self):
-        super().__init__("glace",(170,220,240),10,0.01,0.995,0.4)
+        super().__init__("glace",(170,220,240),10,0.004,0.998,0.65)
 
 class Void(Terrain):
     """Vide : la voiture qui tombe dedans revient au dernier point de passage."""

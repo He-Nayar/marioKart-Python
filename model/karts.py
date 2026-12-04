@@ -9,7 +9,7 @@ class LightKart(Car):
     def __init__(self, start_col: int, start_row: int, color: tuple):
         """Cree un kart leger une Car avec ses propres valeurs"""
         super().__init__(start_col, start_row, color)
-        self.acceleration = 0.07 # demarre plus vite
+        self.acceleration = 0.11 # demarre plus vite
         self.maniabilite = 0.025 # tourne plus serre
         self.frottement_air = 0.97  # plus sensible a l'air
     
@@ -31,7 +31,7 @@ class MediumKart(Car):
     def __init__(self, start_col: int, start_row: int, color: tuple):
         """Cree un kart moyen une Car avec les valeurs de reference"""
         super().__init__(start_col, start_row, color)
-        self.acceleration = 0.05
+        self.acceleration = 0.08
         self.maniabilite = 0.02
         self.frottement_air = 0.98
 
@@ -53,7 +53,7 @@ class HeavyKart(Car):
     def __init__(self, start_col: int, start_row: int, color: tuple):
         """Cree un kart lourd une Car avec ses propres valeurs"""
         super().__init__(start_col, start_row, color)
-        self.acceleration = 0.035     # demarre lentement
+        self.acceleration = 0.056     # demarre lentement
         self.maniabilite = 0.016      # tourne plus large
         self.frottement_air = 0.988   # moins sensible a l'air (vitesse max plus haute)
 
